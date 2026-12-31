@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Social Preview for GitHub</title>
+    <style>
+        :root {
+            --ink: #122a3a;
+            --blue: #003366;
+            --paper: #f5f7f7;
+            --muted: #4a626f;
+            --line: #c9d5d9;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        html, body { width: 1280px; height: 640px; margin: 0; overflow: hidden; }
+        h1, p { margin-top: 0; }
+        .kicker, .footer-label {
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .kicker { font-size: .7rem; letter-spacing: .08em; line-height: 1.5; }
+        .kicker::before {
+            display: inline-block;
+            width: .5rem;
+            height: .5rem;
+            margin-right: .6rem;
+            border-radius: 50%;
+            vertical-align: middle;
+            content: "";
+        }
+        h1 { font-weight: 850; letter-spacing: -.08em; text-transform: uppercase; }
+        h1 span { display: block; }
+        h1 .accent { color: var(--blue); }
+        .footer-label { letter-spacing: .06em; line-height: 1.5; }
+        .card {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            align-items: center;
+            gap: 48px;
+            width: 1280px;
+            height: 640px;
+            padding: 64px 80px 96px;
+            background: var(--paper);
+            color: var(--ink);
+        }
+        .card .kicker { margin-bottom: 28px; color: var(--blue); }
+        .card .kicker::before { background: var(--blue); }
+        .card h1 { max-width: none; margin-bottom: 24px; font-size: 118px; line-height: .9; }
+        .card .intro { max-width: 560px; margin: 0; color: var(--muted); font-size: 22px; line-height: 1.55; }
+        .card img { width: 400px; height: 400px; justify-self: end; object-fit: cover; object-position: center; }
+        .card-foot {
+            position: absolute;
+            right: 80px;
+            bottom: 0;
+            left: 80px;
+            display: flex;
+            justify-content: space-between;
+            padding-block: 26px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+        }
+        .card-foot p { margin: 0; font-size: 14px; }
+        .card-foot .site { color: var(--blue); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div>
+            <p class="kicker">A public space by Keirran Blackley</p>
+            <h1>Code, <span class="accent">in the open.</span></h1>
+            <p class="intro">Ideas become more interesting when they can be shared. Public repositories, from finished tools to work still taking shape.</p>
+        </div>
+        <img src="images/logo.png" alt="">
+        <div class="card-foot">
+            <p class="footer-label site">keiblackley.github.io</p>
+            <p class="footer-label">Repositories / Projects / Possibilities</p>
+        </div>
+    </div>
+</body>
+</html>
