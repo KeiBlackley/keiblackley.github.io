@@ -9,7 +9,7 @@ It is a single static page, styled to match [keirranblackley.com](https://keirra
 ## How it works
 
 - `index.html` – the page: header, hero, a short about section, the repositories section and a contact band.
-- `assets/js/common.js` – the mobile menu, plus the repository loader. It calls `https://api.github.com/users/<user>/repos` (user taken from the `data-github-user` attribute on the repositories section) and renders each result as a showcase card with:
+- `assets/js/common.js` – the mobile menu, plus the repository loaders. They call the GitHub API to list the account's public repositories and public repositories from the organisations listed in `data-github-organisations` on the organisations section. The user comes from the `data-github-user` attribute; each result is rendered as a showcase card with:
   - the repository's GitHub social preview as the art panel (custom upload if one exists, otherwise GitHub's auto-generated card), falling back to a two-letter monogram if it cannot load;
   - language, stars, forks, licence and up to four topics;
   - links to the repository and, when set, its homepage.

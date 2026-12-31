@@ -40,6 +40,7 @@
         <nav class="nav" id="main-navigation" aria-label="Main navigation">
             <a href="#about">About</a>
             <a href="#repositories">Repositories</a>
+            <a href="#organisations">Organisations</a>
             <a href="https://github.com/KeiBlackley" target="_blank" rel="noopener">GitHub</a>
             <a class="nav-contact" href="https://keirranblackley.com" target="_blank" rel="noopener">Visit the website <span aria-hidden="true">&nearr;</span></a>
         </nav>
@@ -73,18 +74,25 @@
         </div>
     </section>
 
-    <section class="wrap work" id="repositories" aria-labelledby="work-title" data-github-user="KeiBlackley">
+    <section class="wrap work" id="repositories" aria-labelledby="repositories-title" data-github-user="KeiBlackley">
         <div class="repo-status is-loading" id="repo-status" role="status" aria-live="polite">
             <p>Loading public repositories&hellip;</p>
         </div>
-        <div id="repo-list"></div>
+        <div class="repo-list" id="repo-list"></div>
 
         <div class="work-heading">
             <div>
-                <h2 id="work-title">Ideas, in practice.</h2>
-                <p>Public repositories shaped by practical ideas and fresh perspectives.<br>Always evolving through ongoing <a href="https://github.com/KeiBlackley?tab=repositories" target="_blank" rel="noopener">work and experimentation</a>.</p>
+                <h2 id="organisations-title">Organisations, in practice.</h2>
+                <p>Explore public repositories from organisations listed on my GitHub profile, reflecting collaborative projects and shared initiatives.</p>
             </div>
         </div> <!-- .work-heading -->
+    </section>
+
+    <section class="wrap work" id="organisations" aria-labelledby="organisations-title" data-github-user="KeiBlackley" data-github-source="organisations" data-github-organisations="KeirranBlackley">
+        <div class="repo-status is-loading" id="organisations-repo-status" role="status" aria-live="polite">
+            <p>Loading public organisation repositories&hellip;</p>
+        </div>
+        <div class="repo-list" id="organisations-repo-list"></div>
     </section>
 
     <section class="contact-section" id="contact" aria-labelledby="contact-section-title">

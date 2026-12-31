@@ -34,13 +34,8 @@
 })();
 
 (() => {
-    const section = document.querySelector('[data-github-user]');
-    const list = document.getElementById('repo-list');
-    const status = document.getElementById('repo-status');
-    if (!section || !list || !status) return;
-
-    const user = section.dataset.githubUser;
-    const profileUrl = `https://github.com/${encodeURIComponent(user)}?tab=repositories`;
+    const sections = document.querySelectorAll('[data-github-user]');
+    if (!sections.length) return;
 
     // Art colours matching the project showcases on keirranblackley.com.
     const knownArt = [
@@ -156,34 +151,70 @@
         ]);
     }
 
-    function showStatus(message, loading = false) {
+    function showStatus(status, message, loading = false) {
         status.hidden = false;
         status.classList.toggle('is-loading', loading);
         status.replaceChildren(element('p', { html: message }));
     }
 
-    async function load() {
-        showStatus('Loading public repositories&hellip;', true);
+    async function fetchRepos(url) {
+        const response = await fetch(url, {
+            cache: 'no-store',
+            headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (response.status === 429 || (response.status === 403 && (response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after')))) {
+            throw new Error('GitHub API rate limit reached.');
+        }
+        if (!response.ok) throw new Error(`GitHub responded with ${response.status}`);
+        return (await response.json()).filter((repo) => !repo.private);
+    }
+
+    async function load(section) {
+        const user = section.dataset.githubUser;
+        const source = section.dataset.githubSource || 'user';
+        const list = section.querySelector('.repo-list');
+        const status = section.querySelector('.repo-status');
+        if (!user || !list || !status) return;
+
+        const isOrganisations = source === 'organisations';
+        const profileUrl = isOrganisations
+            ? `https://github.com/${encodeURIComponent(user)}?tab=organizations`
+            : `https://github.com/${encodeURIComponent(user)}?tab=repositories`;
+
+        showStatus(status, isOrganisations ? 'Loading public organisation repositories&hellip;' : 'Loading public repositories&hellip;', true);
         try {
-            const response = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?type=public&per_page=100&sort=pushed`, {
-                headers: { Accept: 'application/vnd.github+json' },
-            });
-            if (!response.ok) throw new Error(`GitHub responded with ${response.status}`);
-            const repos = (await response.json())
-                .filter((repo) => !repo.private)
-                .sort((a, b) => Number(a.archived) - Number(b.archived) || new Date(b.pushed_at) - new Date(a.pushed_at));
+            let repos;
+            if (isOrganisations) {
+                const organisations = (section.dataset.githubOrganisations || '')
+                    .split(',')
+                    .map((organisation) => organisation.trim())
+                    .filter(Boolean);
+                const organisationRepos = await Promise.all(organisations.map((organisation) =>
+                    fetchRepos(`https://api.github.com/orgs/${encodeURIComponent(organisation)}/repos?type=public&per_page=100&sort=pushed`)
+                ));
+                repos = organisationRepos.flat();
+            } else {
+                repos = await fetchRepos(`https://api.github.com/users/${encodeURIComponent(user)}/repos?type=public&per_page=100&sort=pushed`);
+            }
+            repos.sort((a, b) => Number(a.archived) - Number(b.archived) || new Date(b.pushed_at) - new Date(a.pushed_at));
 
             if (!repos.length) {
-                showStatus(`Nothing public just yet. Keep an eye on <a href="${profileUrl}" target="_blank" rel="noopener">GitHub</a> for what comes next.`);
+                const emptyMessage = isOrganisations
+                    ? `No public organisation repositories are available. Public memberships are listed on <a href="${profileUrl}" target="_blank" rel="noopener">GitHub</a>.`
+                    : `Nothing public just yet. Keep an eye on <a href="${profileUrl}" target="_blank" rel="noopener">GitHub</a> for what comes next.`;
+                showStatus(status, emptyMessage);
                 return;
             }
             list.replaceChildren(...repos.map(renderRepo));
             status.hidden = true;
         } catch (error) {
             console.error(error);
-            showStatus(`The repository list could not be loaded right now. You can still browse everything directly on <a href="${profileUrl}" target="_blank" rel="noopener">GitHub</a>.`);
+            const message = error instanceof Error && error.message === 'GitHub API rate limit reached.'
+                ? 'GitHub is temporarily rate-limiting repository requests. <br/>Reload the page after the limit resets.'
+                : 'The repository list could not be loaded right now.';
+            showStatus(status, `${message} <br/>You can still browse everything directly on <a href="${profileUrl}" target="_blank" rel="noopener">GitHub</a>.`);
         }
     }
 
-    load();
+    sections.forEach(load);
 })();
